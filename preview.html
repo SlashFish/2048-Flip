@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2048 Flip</title>
+<style>
+  :root{
+    --bg:#070a12; --panel:#0f1626; --panel2:#141c30;
+    --line:rgba(255,255,255,.08); --text:#eef2ff; --dim:#8b9ac2; --dim2:#5c688e;
+    --a:#6c8cff; --b:#a06bff; --gold:#ffb34a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:
+      radial-gradient(900px 600px at 12% 0%, rgba(91,118,255,.20), transparent 60%),
+      radial-gradient(700px 500px at 95% 90%, rgba(160,107,255,.16), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:"PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px; margin:0 auto; padding:56px 24px 72px}
+  .eyebrow{font-size:12px; letter-spacing:.22em; color:var(--dim2); text-transform:uppercase; margin:0 0 14px}
+  h1{font-size:64px; line-height:1; margin:0; font-weight:200; letter-spacing:-.02em}
+  h1 span{
+    background:linear-gradient(100deg,#fff,#b9c7ff 45%,#8b7bff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lede{color:var(--dim); font-size:15px; margin:16px 0 22px; max-width:560px; line-height:1.7}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{font-size:12px; color:#c3cfef; background:rgba(255,255,255,.06);
+    border:1px solid var(--line); padding:6px 12px; border-radius:999px}
+  .chip b{color:#fff; font-weight:600}
+
+  section{margin-top:56px}
+  h2{font-size:13px; letter-spacing:.18em; color:var(--dim2); font-weight:600; margin:0 0 18px}
+  .devices{display:flex; gap:30px; align-items:flex-end; justify-content:center; flex-wrap:wrap}
+  figure{margin:0; display:flex; flex-direction:column; align-items:center}
+  figure img{display:block; border-radius:30px; border:5px solid #1a2338;
+    box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .phone img{height:560px; width:auto; border-radius:32px; border:6px solid #1a2338}
+  .cover img{height:330px}
+  .modal img{height:330px; width:auto; border-radius:24px; border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  figcaption{font-size:12px; color:var(--dim2); margin-top:14px; text-align:center; letter-spacing:.04em}
+
+  .anim-top{display:flex; gap:34px; align-items:center; flex-wrap:wrap}
+  .anim-top .gif{height:340px; border-radius:20px; border:1px solid var(--line);
+    background:#0b111e; display:block; flex:0 0 auto}
+  .anim-copy{flex:1 1 320px; min-width:280px}
+  .anim-copy h3{margin:0 0 12px; font-size:17px; font-weight:600}
+  .anim-copy p{margin:0 0 14px; color:var(--dim); font-size:13.5px; line-height:1.9}
+  .anim-copy ul{margin:0; padding-left:18px; color:var(--dim2); font-size:13px; line-height:2}
+  .strip{width:100%; max-width:920px; height:auto; margin:28px auto 0; border-radius:18px;
+    border:1px solid var(--line); display:block}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+    border:1px solid var(--line); border-radius:18px; padding:20px 20px 22px}
+  .card h3{margin:0 0 8px; font-size:15px; font-weight:600}
+  .card p{margin:0; font-size:13px; line-height:1.75; color:var(--dim)}
+  .card .num{font-size:11px; color:var(--a); letter-spacing:.16em; display:block; margin-bottom:10px}
+
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th,td{text-align:left; padding:13px 14px; border-bottom:1px solid var(--line); color:var(--dim)}
+  th{color:var(--dim2); font-weight:600; font-size:11px; letter-spacing:.14em}
+  td:first-child{color:var(--text)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;
+    background:rgba(255,255,255,.06); padding:2px 6px; border-radius:6px; color:#cdd8ff}
+
+  footer{margin-top:56px; padding-top:22px; border-top:1px solid var(--line);
+    color:var(--dim2); font-size:12px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Galaxy Z Flip5 · 内外屏适配</p>
+    <h1>2048 <span>Flip</span></h1>
+    <p class="lede">原生 Java + Canvas 手绘的单 View 游戏。极光与星点缓慢漂移，方块带霓虹描边与玻璃高光；
+      一次滑动只走一步，长按呼出设置，退出或被杀进程后自动接着上一局。</p>
+    <div class="chips">
+      <span class="chip"><b>1 划 = 1 步</b> 不连发</span>
+      <span class="chip"><b>88 ms</b> 位移</span>
+      <span class="chip"><b>2 步</b> 预输入缓冲</span>
+      <span class="chip"><b>自动存档</b> 杀进程可恢复</span>
+      <span class="chip"><b>长按</b> 设置面板</span>
+      <span class="chip"><b>0</b> 第三方依赖</span>
+    </div>
+  </header>
+
+  <section class="devices">
+    <figure class="phone">
+      <img src="preview/final_inner.png" alt="内屏界面">
+      <figcaption>内屏 · 1080 × 2640</figcaption>
+    </figure>
+    <figure class="cover">
+      <img src="preview/final_cover.png" alt="外屏界面">
+      <figcaption>外屏 · 720 × 748</figcaption>
+    </figure>
+    <figure class="modal">
+      <img src="preview/win_card.png" alt="胜利弹窗">
+      <figcaption>胜利弹窗 · 卡片内自绘</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>动效</h2>
+    <div class="anim-top">
+      <img class="gif" src="preview/anim.webp" alt="滑动合并动效">
+      <div class="anim-copy">
+        <h3>一次手势，只走一步</h3>
+        <p>从按下到抬起只认一次滑动，不会“划一下自动到底”。但动画还没结束时接着划的手势不再被丢掉 ——
+          它进一个最多两步的缓冲槽，动画在 168 ms 收尾时同一帧就起步，所以连划是连贯的，不会一顿一顿。</p>
+        <ul>
+          <li>0 – 88 ms　easeOutQuad 滑向目标格</li>
+          <li>88 – 192 ms　合并牌放大 1.15 后回落</li>
+          <li>88 – 200 ms　新牌 easeOutBack 弹出</li>
+          <li>168 ms　已可接下一步，缓冲的手势立刻衔接</li>
+          <li>88 – 468 ms　得分数字淡出淡入 + 轻微上移</li>
+          <li>整段　单一帧时钟驱动，保持 60 fps</li>
+        </ul>
+      </div>
+    </div>
+    <img class="strip" src="preview/anim_strip.png" alt="逐帧对照">
+  </section>
+
+
+  <section>
+    <h2>主题与设置</h2>
+    <div class="grid">
+      <figure class="modal" style="align-items:flex-start">
+        <img src="preview/theme_light.png" alt="浅色主题" style="height:420px">
+        <figcaption>浅色模式 · 同一套布局换配色</figcaption>
+      </figure>
+      <figure class="modal" style="align-items:flex-start">
+        <img src="preview/settings.png" alt="设置面板" style="height:420px">
+        <figcaption>长按任意空白处呼出</figcaption>
+      </figure>
+      <figure class="modal" style="align-items:flex-start">
+        <img src="preview/bg_solid.png" alt="纯色背景" style="height:420px">
+        <figcaption>纯色背景 · 深色下为纯黑，关掉星点、光晕与噪点</figcaption>
+      </figure>
+    </div>
+    <table style="margin-top:22px">
+      <tr><th>设置项</th><th>选项</th><th>说明</th></tr>
+      <tr><td>背景</td><td>星空 / 纯色</td><td>星空含极光、星点与点阵；纯色只保留一层底色（深色为纯黑），最省电</td></tr>
+      <tr><td>模式</td><td>跟随系统 / 浅色 / 深色</td><td>切换后棋盘、方块、弹窗、状态栏图标一起变，立即生效</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>关键实现</h2>
+    <div class="grid">
+      <div class="card"><span class="num">01</span><h3>单一 Canvas 界面</h3>
+        <p>标题、计分卡、棋盘、按钮、弹窗全部在一个 View 里绘制，内外屏共用一套坐标计算，不存在两套布局走样。</p></div>
+      <div class="card"><span class="num">02</span><h3>按 dp 自适应</h3>
+        <p>棋盘边长取可用宽高的较小值，高度不足 520 dp 自动切换紧凑模式，横屏、分屏、悬浮窗都不会裁切。</p></div>
+      <div class="card"><span class="num">03</span><h3>折叠不丢状态</h3>
+        <p>声明 configChanges 并处理 onConfigurationChanged，展开 / 合上时棋盘原样保留，密度变化后重新排版。</p></div>
+      <div class="card"><span class="num">04</span><h3>撤销与续命</h3>
+        <p>最多 8 步撤销；无路可走时可直接在弹窗里撤销一步，最高分写入 SharedPreferences。</p></div>
+      <div class="card"><span class="num">05</span><h3>一步一划</h3>
+        <p>一次 DOWN→UP 只接受一次移动，且必须等动画结束；长按拖动也不会连跳，杜绝“划一下自动走到底”。</p></div>
+      <div class="card"><span class="num">06</span><h3>掉线也能续上</h3>
+        <p>每走一步就把棋盘与分数写进 SharedPreferences，onPause 再同步落盘一次；进程被系统杀掉后重开，直接回到上一局。</p></div>
+      <div class="card"><span class="num">07</span><h3>两套配色</h3>
+        <p>深色是冷色霓虹序列，浅色直接回到经典 2048 的暖色板：米白底、棕灰棋盘、2 灰米 / 4 黄米 / 8 起橙红 / 128 起金色。两套完全不重样。</p></div>
+      <div class="card"><span class="num">08</span><h3>可复现构建</h3>
+        <p>不依赖 Gradle：aapt2 → javac → d8 → zipalign → apksigner，一条 build.sh 出包。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>适配策略</h2>
+    <table>
+      <tr><th>场景</th><th>窗口</th><th>策略</th></tr>
+      <tr><td>内屏</td><td>1080 × 2640</td><td>常规布局，棋盘 371 dp，操作栏在棋盘下方</td></tr>
+      <tr><td>外屏</td><td>720 × 748</td><td>紧凑模式：迷你计分卡，撤回 / 新局收进顶栏，底部整块留给棋盘</td></tr>
+      <tr><td>折叠悬停 / 分屏</td><td>高度 &lt; 520 dp</td><td>棋盘等比收缩，底栏高度同步压缩</td></tr>
+      <tr><td>横屏 / 悬浮窗</td><td>任意比例</td><td>内容居中，棋盘取短边，不拉伸不裁切</td></tr>
+    </table>
+  </section>
+
+  <footer>
+    <span>安装包：<code>2048-flip.apk</code> · 签名：debug keystore（仅供侧载）</span>
+    <span>minSdk 26 · targetSdk 34 · 102 KB</span>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# 构建产物
+build/
+*.apk
+*.apk.idsig
+
+# 签名材料，绝不入库
+*.keystore
+*.jks
+keystore.properties
+
+# IDE / 本地配置
+.gradle/
+local.properties
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
